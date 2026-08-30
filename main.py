@@ -22,12 +22,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
-# ─────────────────────────────
-# 🔹 FUNCIONES AUXILIARES
-# ─────────────────────────────
 
 def parse_fecha(fecha_val):
-    # 🔥 Si viene como datetime (Excel)
     if hasattr(fecha_val, "year"):
         return fecha_val.date()
 
@@ -45,13 +41,11 @@ def parse_fecha(fecha_val):
 
 
 def parse_hora(hora_val):
-    # 🔥 Si Excel ya lo interpreta como hora
     if hasattr(hora_val, "hour"):
         return hora_val
 
     hora_str = str(hora_val).strip().lower()
 
-    # 🔥 corregir errores comunes (O → 0)
     hora_str = hora_str.replace("o", "0")
 
     formatos = ["%H:%M:%S", "%H:%M", "%I:%M %p"]
@@ -68,10 +62,6 @@ def parse_hora(hora_val):
 def validar_correo(correo):
     return re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", correo)
 
-
-# ─────────────────────────────
-# 🔹 ENDPOINTS
-# ─────────────────────────────
 
 @app.get("/")
 def saludar():
@@ -98,7 +88,6 @@ def upload_excel(file: UploadFile = File(...)):
         .str.replace(r"\s+", "_", regex=True)
     )
 
-    # 🔥 MAPEO INTELIGENTE
     alias = {
         "nombre": ["nombre", "nombres"],
         "apellidos": ["apellidos", "apellido"],
@@ -118,7 +107,6 @@ def upload_excel(file: UploadFile = File(...)):
 
     print("COLUMNAS DETECTADAS:", df.columns.tolist())
 
-    # Validar columnas
     missing = [col for col in REQUIRED_COLUMNS if col not in df.columns]
     if missing:
         raise HTTPException(
